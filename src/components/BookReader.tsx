@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { EBOOK_DATA } from '../data/ebookIndex';
 import { renderDiagramSvg } from '../data/diagrams';
 import type { Chapter, ContentBlock, TableData } from '../types/ebook';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 function PhotoBlock({ src, alt, caption }: { src: string; alt: string; caption: string }) {
   const [failed, setFailed] = useState(false);
@@ -14,7 +15,7 @@ function PhotoBlock({ src, alt, caption }: { src: string; alt: string; caption: 
         </div>
       ) : (
         <img
-          src={src}
+          src={resolveAssetUrl(src)}
           alt={alt}
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}

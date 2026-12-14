@@ -1,5 +1,6 @@
 import { BookOpen, Download, ShieldCheck } from 'lucide-react';
 import { BOOK_META } from '../data/frontAndBackMatter';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface HeroSectionProps {
   onStartReading: () => void;
@@ -33,7 +34,7 @@ export function HeroSection({ onStartReading, onOpenCalculator }: HeroSectionPro
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
-                  href="/ladies-massage-business-ebook-hindi.pdf"
+                  href={resolveAssetUrl('/ladies-massage-business-ebook-hindi.pdf')}
                   download="Ladies-Massage-Business-Hindi-Ebook.pdf"
                   className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg bg-[#3D5A47] px-6 py-3 text-sm font-semibold text-[#FBF9F5] transition-colors duration-150 hover:bg-[#2E4536] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D5A47]"
                 >
@@ -73,7 +74,7 @@ export function HeroSection({ onStartReading, onOpenCalculator }: HeroSectionPro
           <div className="lg:col-span-5">
             <div className="relative h-full min-h-[340px] overflow-hidden rounded-xl border border-[#D6CEBE] bg-[#24382B]">
               <img
-                src="/src/assets/images/ebook_cover_spa_1797274716180.jpg"
+                src={resolveAssetUrl('/src/assets/images/ebook_cover_spa_1797274716180.jpg')}
                 alt="प्रीमियम महिला मसाज एवं वेलनेस बिज़नेस ई-बुक आवरण"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"

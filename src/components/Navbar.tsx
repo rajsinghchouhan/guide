@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface NavbarProps {
   activeSection: string;
@@ -49,7 +50,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
         <div className="flex items-center shrink-0">
           <a
-            href="/ladies-massage-business-ebook-hindi.pdf"
+            href={resolveAssetUrl('/ladies-massage-business-ebook-hindi.pdf')}
             download="Ladies-Massage-Business-Hindi-Ebook.pdf"
             className="inline-flex items-center gap-2 rounded-lg bg-[#3D5A47] px-4 py-2 text-xs font-semibold text-[#FBF9F5] transition-colors duration-150 hover:bg-[#2E4536] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D5A47]"
           >

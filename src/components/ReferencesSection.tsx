@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { BOOK_META, DISCLAIMER_SECTIONS, VERIFIED_REFERENCES } from '../data/frontAndBackMatter';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 export function ReferencesSection() {
   return (
@@ -62,7 +63,7 @@ export function ReferencesSection() {
             © 2026 सुकून महिला वेलनेस प्रकाशन · केवल शैक्षिक एवं व्यावसायिक मार्गदर्शन हेतु
           </div>
           <a
-            href="/ladies-massage-business-ebook-hindi.pdf"
+            href={resolveAssetUrl('/ladies-massage-business-ebook-hindi.pdf')}
             download="Ladies-Massage-Business-Hindi-Ebook.pdf"
             className="font-semibold text-[#3D5A47] underline-offset-4 hover:underline"
           >
