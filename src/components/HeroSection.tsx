@@ -17,7 +17,7 @@ export function HeroSection({ onStartReading, onOpenCalculator }: HeroSectionPro
               <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-[#78350F]">
                 <span>संपूर्ण व्यावसायिक हिंदी ई-बुक</span>
                 <span aria-hidden="true">·</span>
-                <span>128 पृष्ठ PDF</span>
+                <span>133 पृष्ठ PDF</span>
                 <span aria-hidden="true">·</span>
                 <span>21 अध्याय एवं 15 टेम्पलेट्स</span>
                 <span aria-hidden="true">·</span>
@@ -39,7 +39,7 @@ export function HeroSection({ onStartReading, onOpenCalculator }: HeroSectionPro
                   className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg bg-[#3D5A47] px-6 py-3 text-sm font-semibold text-[#FBF9F5] transition-colors duration-150 hover:bg-[#2E4536] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D5A47]"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>संपूर्ण 128-पृष्ठ PDF डाउनलोड करें</span>
+                  <span>संपूर्ण 133-पृष्ठ PDF डाउनलोड करें</span>
                 </a>
 
                 <button
@@ -85,7 +85,7 @@ export function HeroSection({ onStartReading, onOpenCalculator }: HeroSectionPro
                   व्यावसायिक डिजिटल प्रकाशन · हिंदी (देवनागरी)
                 </div>
                 <div className="font-editorial mt-1.5 text-lg font-semibold leading-snug">
-                  6 भाग · 21 अध्याय · 28+ तकनीकी आरेख · 15 प्रिंट-रेडी टेम्पलेट्स
+                  6 भाग · 21 अध्याय · 41+ चित्र व आरेख · 15 प्रिंट-रेडी टेम्पलेट्स
                 </div>
               </div>
             </div>
@@ -96,7 +96,7 @@ export function HeroSection({ onStartReading, onOpenCalculator }: HeroSectionPro
           <div className="rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] p-4">
             <div className="text-xs text-[#57534E]">संपूर्ण ई-बुक आकार</div>
             <div className="font-editorial mt-1 text-2xl font-bold tabular-nums text-[#3D5A47]">
-              128 पृष्ठ
+              133 पृष्ठ
             </div>
             <div className="mt-0.5 text-xs text-[#57534E]">A4 प्रिंट व मोबाइल तैयार PDF</div>
           </div>
@@ -110,7 +110,7 @@ export function HeroSection({ onStartReading, onOpenCalculator }: HeroSectionPro
           <div className="rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] p-4">
             <div className="text-xs text-[#57534E]">व्यावहारिक दृश्य सामग्री</div>
             <div className="font-editorial mt-1 text-2xl font-bold tabular-nums text-[#3D5A47]">
-              34+ चार्ट
+              41+ चित्र/चार्ट
             </div>
             <div className="mt-0.5 text-xs text-[#57534E]">फोटो, फ्लोर प्लान व सुरक्षा मैप</div>
           </div>

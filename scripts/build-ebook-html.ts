@@ -792,10 +792,18 @@ function generateHtml(): string {
       border: 1px solid #D6CEBE;
       border-radius: 8px;
     }
+    @media screen {
+      body {
+        max-width: 210mm;
+        margin: 0 auto;
+        box-shadow: 0 0 24px rgba(28, 25, 23, 0.08);
+      }
+    }
     .photo-figure img {
       width: 100%;
-      max-height: 92mm;
-      object-fit: cover;
+      height: auto;
+      max-height: 125mm;
+      object-fit: contain;
       border-radius: 5px;
       display: block;
     }
@@ -1132,7 +1140,7 @@ function generateHtml(): string {
       .join('')}
     <div class="callout callout-tip avoid-break">
       <div class="callout-title">पुस्तक के भीतर क्या विशेष है?</div>
-      <p>इस ई-बुक में 6 भागों के अंतर्गत 21 विस्तृत अध्याय, 35+ दृश्य चार्ट व तकनीकी आरेख, 5 यथार्थवादी काल्पनिक केस स्टडीज, 30-दिवसीय दैनिक कार्ययोजना, व्यावहारिक अभ्यास और 15 प्रिंट-रेडी टेम्पलेट्स शामिल हैं।</p>
+      <p>इस ई-बुक में 6 भागों के अंतर्गत 21 विस्तृत अध्याय, 41+ संपादकीय चित्र, फ्लोर प्लान व तकनीकी आरेख, 5 यथार्थवादी काल्पनिक केस स्टडीज, 30-दिवसीय दैनिक कार्ययोजना, व्यावहारिक अभ्यास और 15 प्रिंट-रेडी टेम्पलेट्स शामिल हैं।</p>
     </div>
   </section>
 

@@ -19,7 +19,7 @@ function PhotoBlock({ src, alt, caption }: { src: string; alt: string; caption: 
           alt={alt}
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="max-h-96 w-full rounded-lg object-cover"
+          className="h-auto w-full rounded-lg object-contain"
         />
       )}
       <figcaption className="mt-2.5 text-xs leading-relaxed text-[#57534E]">{caption}</figcaption>

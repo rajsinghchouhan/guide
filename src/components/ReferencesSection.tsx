@@ -67,7 +67,7 @@ export function ReferencesSection() {
             download="Ladies-Massage-Business-Hindi-Ebook.pdf"
             className="font-semibold text-[#3D5A47] underline-offset-4 hover:underline"
           >
-            संपूर्ण 128-पृष्ठ PDF डाउनलोड करें
+            संपूर्ण 133-पृष्ठ PDF डाउनलोड करें
           </a>
         </footer>
       </div>

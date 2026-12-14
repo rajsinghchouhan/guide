@@ -55,7 +55,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             className="inline-flex items-center gap-2 rounded-lg bg-[#3D5A47] px-4 py-2 text-xs font-semibold text-[#FBF9F5] transition-colors duration-150 hover:bg-[#2E4536] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D5A47]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>PDF डाउनलोड (128 पृष्ठ)</span>
+            <span>PDF डाउनलोड (133 पृष्ठ)</span>
           </a>
         </div>
       </div>
