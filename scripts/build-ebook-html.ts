@@ -1,8 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { EBOOK_DATA } from '../src/data/ebookIndex';
+import { getEbookData } from '../src/data/ebookIndex';
 import { renderDiagramSvg } from '../src/data/diagrams';
-import type { Chapter, ContentBlock, TableData, TemplateResource } from '../src/types/ebook';
+import type { Chapter, ContentBlock, Language, TableData, TemplateResource } from '../src/types/ebook';
+
+const langArg = process.argv.find((a) => a.startsWith('--lang='));
+const LANG: Language = langArg === '--lang=en' ? 'en' : 'hi';
+const IS_EN = LANG === 'en';
+const EBOOK_DATA = getEbookData(LANG);
 
 function esc(str: string): string {
   return String(str)
@@ -87,7 +92,7 @@ function renderBlock(block: ContentBlock): string {
       return `
         <figure class="diagram-figure avoid-break">
           <div class="diagram-title">${esc(block.title)}</div>
-          <div class="svg-wrap">${renderDiagramSvg(block.id)}</div>
+          <div class="svg-wrap">${renderDiagramSvg(block.id, LANG)}</div>
           <figcaption>${esc(block.caption)}</figcaption>
         </figure>
       `;
@@ -120,23 +125,23 @@ function renderBlock(block: ContentBlock): string {
           <h4 class="cs-title">${esc(cs.title)}</h4>
           <div class="cs-meta">${esc(cs.profile)} · ${esc(cs.cityType)}</div>
           <div class="cs-grid">
-            <div><strong>प्रारंभिक निवेश:</strong> ${esc(cs.startingInvestment)}</div>
-            <div><strong>प्रमुख सेवाएं:</strong> ${esc(cs.servicesOffered.join(' | '))}</div>
-            <div><strong>मूल्य रणनीति:</strong> ${esc(cs.pricingStrategy)}</div>
-            <div><strong>मार्केटिंग:</strong> ${esc(cs.marketingStrategy)}</div>
+            <div><strong>${IS_EN ? 'Starting Investment:' : 'प्रारंभिक निवेश:'}</strong> ${esc(cs.startingInvestment)}</div>
+            <div><strong>${IS_EN ? 'Core Services:' : 'प्रमुख सेवाएं:'}</strong> ${esc(cs.servicesOffered.join(' | '))}</div>
+            <div><strong>${IS_EN ? 'Pricing Strategy:' : 'मूल्य रणनीति:'}</strong> ${esc(cs.pricingStrategy)}</div>
+            <div><strong>${IS_EN ? 'Marketing:' : 'मार्केटिंग:'}</strong> ${esc(cs.marketingStrategy)}</div>
           </div>
           <div class="cs-metrics">
-            <div class="cs-metric"><span>मासिक राजस्व</span><strong>${esc(cs.monthlyRevenue)}</strong></div>
-            <div class="cs-metric"><span>मासिक खर्च</span><strong>${esc(cs.monthlyExpenses)}</strong></div>
-            <div class="cs-metric cs-net"><span>अनुमानित शुद्ध लाभ</span><strong>${esc(cs.netProfit)}</strong></div>
+            <div class="cs-metric"><span>${IS_EN ? 'Monthly Revenue' : 'मासिक राजस्व'}</span><strong>${esc(cs.monthlyRevenue)}</strong></div>
+            <div class="cs-metric"><span>${IS_EN ? 'Monthly Expenses' : 'मासिक खर्च'}</span><strong>${esc(cs.monthlyExpenses)}</strong></div>
+            <div class="cs-metric cs-net"><span>${IS_EN ? 'Est. Net Profit' : 'अनुमानित शुद्ध लाभ'}</span><strong>${esc(cs.netProfit)}</strong></div>
           </div>
           <div class="cs-cols">
             <div>
-              <div class="cs-sub">प्रमुख चुनौतियां</div>
+              <div class="cs-sub">${IS_EN ? 'Key Challenges' : 'प्रमुख चुनौतियां'}</div>
               <ul>${cs.challenges.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
             </div>
             <div>
-              <div class="cs-sub">मुख्य सीख</div>
+              <div class="cs-sub">${IS_EN ? 'Key Lessons' : 'मुख्य सीख'}</div>
               <ul>${cs.lessonsLearned.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
             </div>
           </div>
@@ -153,7 +158,31 @@ function renderChapter(ch: Chapter): string {
   const endWorksheetHtml =
     worksheetBlocks.length > 0
       ? worksheetBlocks.map(renderBlock).join('\n')
-      : `
+      : IS_EN
+        ? `
+      <section class="worksheet-box avoid-break">
+        <div class="worksheet-header">Chapter ${ch.number} Action Workbook</div>
+        <p class="worksheet-inst">Write your own responses below to apply this chapter directly to your business launch:</p>
+        <div class="worksheet-prompts">
+          <div class="prompt-item">
+            <div class="prompt-q">1. The single most important rule from this chapter I will adopt starting today:</div>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+          </div>
+          <div class="prompt-item">
+            <div class="prompt-q">2. Two concrete action items I will complete in the next 48 hours (with target dates):</div>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+          </div>
+          <div class="prompt-item">
+            <div class="prompt-q">3. Key adjustment needed for my specific neighbourhood, home layout, or target clients:</div>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+          </div>
+        </div>
+      </section>
+    `
+        : `
       <section class="worksheet-box avoid-break">
         <div class="worksheet-header">अध्याय ${ch.number} व्यावहारिक कार्यपत्रक (Action Workbook)</div>
         <p class="worksheet-inst">इस अध्याय की सीख को तुरंत अपने व्यवसाय में लागू करने के लिए नीचे अपने उत्तर लिखें:</p>
@@ -179,9 +208,9 @@ function renderChapter(ch: Chapter): string {
 
   const selfCheckHtml = `
     <section class="self-check-box avoid-break">
-      <div class="sc-title">अध्याय ${ch.number} त्वरित स्व-मूल्यांकन (Self-Check Review)</div>
+      <div class="sc-title">${IS_EN ? `Chapter ${ch.number} Self-Check Review` : `अध्याय ${ch.number} त्वरित स्व-मूल्यांकन (Self-Check Review)`}</div>
       <ul>
-        ${ch.keyTakeaways.map((k) => `<li>[ ] मैंने समझा और नोट किया: ${esc(k)}</li>`).join('')}
+        ${ch.keyTakeaways.map((k) => `<li>${IS_EN ? '[ ] Understood and noted:' : '[ ] मैंने समझा और नोट किया:'} ${esc(k)}</li>`).join('')}
       </ul>
     </section>
   `;
@@ -189,11 +218,15 @@ function renderChapter(ch: Chapter): string {
   return `
     <section class="chapter-section page-break" id="${esc(ch.id)}">
       <header class="chapter-opener">
-        <div class="chapter-kicker">अध्याय ${String(ch.number).padStart(2, '0')} · भाग ${ch.partNumber} · पठन समय: ${ch.readingMinutes} मिनट</div>
+        <div class="chapter-kicker">${
+          IS_EN
+            ? `Chapter ${String(ch.number).padStart(2, '0')} · Part ${ch.partNumber} · Reading Time: ${ch.readingMinutes} mins`
+            : `अध्याय ${String(ch.number).padStart(2, '0')} · भाग ${ch.partNumber} · पठन समय: ${ch.readingMinutes} मिनट`
+        }</div>
         <h2 class="chapter-title">${esc(ch.title)}</h2>
         <p class="chapter-subtitle">${esc(ch.subtitle)}</p>
         <div class="takeaways-box">
-          <div class="takeaways-label">इस अध्याय से आप क्या सीखेंगी (Key Takeaways)</div>
+          <div class="takeaways-label">${IS_EN ? 'What You Will Learn in This Chapter (Key Takeaways)' : 'इस अध्याय से आप क्या सीखेंगी (Key Takeaways)'}</div>
           <ul>
             ${ch.keyTakeaways.map((k) => `<li>${esc(k)}</li>`).join('')}
           </ul>
@@ -205,11 +238,15 @@ function renderChapter(ch: Chapter): string {
       </div>
 
       <div class="chapter-end-workbook page-break">
-        <div class="workbook-kicker">अध्याय ${String(ch.number).padStart(2, '0')} • कार्यपुस्तिका एवं पुनरावलोकन</div>
+        <div class="workbook-kicker">${
+          IS_EN
+            ? `Chapter ${String(ch.number).padStart(2, '0')} • Workbook & Review`
+            : `अध्याय ${String(ch.number).padStart(2, '0')} • कार्यपुस्तिका एवं पुनरावलोकन`
+        }</div>
         ${endWorksheetHtml}
         ${selfCheckHtml}
         <footer class="chapter-summary avoid-break">
-          <div class="summary-label">अध्याय सारांश (Chapter Summary)</div>
+          <div class="summary-label">${IS_EN ? 'Chapter Summary' : 'अध्याय सारांश (Chapter Summary)'}</div>
           <p>${esc(ch.summary)}</p>
         </footer>
       </div>
@@ -220,7 +257,11 @@ function renderChapter(ch: Chapter): string {
 function renderTemplate(tpl: TemplateResource): string {
   return `
     <section class="template-page page-break" id="${esc(tpl.id)}">
-      <div class="tpl-kicker">प्रीमियम संसाधन #${tpl.number} · ${esc(tpl.category)}</div>
+      <div class="tpl-kicker">${
+        IS_EN
+          ? `Premium Resource #${tpl.number} · ${esc(tpl.category)}`
+          : `प्रीमियम संसाधन #${tpl.number} · ${esc(tpl.category)}`
+      }</div>
       <h2 class="tpl-title">${esc(tpl.title)}</h2>
       <p class="tpl-note">${esc(tpl.usageNote)}</p>
 
@@ -253,7 +294,11 @@ function renderTemplate(tpl: TemplateResource): string {
           : ''
       }
 
-      <div class="tpl-footer-note">नोट: इसे प्रिंट करके या डिजिटल नोटपैड में कॉपी करके अपनी ब्रांडिंग के अनुसार उपयोग करें।</div>
+      <div class="tpl-footer-note">${
+        IS_EN
+          ? 'Note: Print this sheet or copy it into your digital notes and customize it with your own studio branding.'
+          : 'नोट: इसे प्रिंट करके या डिजिटल नोटपैड में कॉपी करके अपनी ब्रांडिंग के अनुसार उपयोग करें।'
+      }</div>
     </section>
   `;
 }
@@ -265,19 +310,27 @@ function fontToDataUri(fontPath: string): string {
 
 function generateHtml(): string {
   const coverImage = imgToDataUri('/src/assets/images/ebook_cover_spa_1797274716180.jpg');
-  const fontSansReg = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf');
-  const fontSansBold = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf');
-  const fontSerifReg = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSerifDevanagari-Regular.ttf');
-  const fontSerifBold = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSerifDevanagari-Bold.ttf');
+  const fontSansDevReg = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf');
+  const fontSansDevBold = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf');
+  const fontSerifDevReg = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSerifDevanagari-Regular.ttf');
+  const fontSerifDevBold = fontToDataUri('/usr/share/fonts/truetype/noto/NotoSerifDevanagari-Bold.ttf');
+
+  const fontSansEnReg = IS_EN ? fontToDataUri('/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf') : '';
+  const fontSansEnBold = IS_EN ? fontToDataUri('/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf') : '';
+  const fontSerifEnReg = IS_EN ? fontToDataUri('/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf') : '';
+  const fontSerifEnBold = IS_EN ? fontToDataUri('/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf') : '';
 
   const tocPartsHtml = EBOOK_DATA.parts
     .map((part) => {
       const chaps = EBOOK_DATA.chapters.filter((c) => c.partNumber === part.partNumber);
+      const secondaryLabel = IS_EN
+        ? part.titleEnglish.replace(/^PART\s*\d+\s*•\s*/i, '')
+        : part.titleEnglish;
       return `
         <div class="toc-part">
           <div class="toc-part-head">
             <a href="#${esc(part.id)}">${esc(part.titleHindi)}</a>
-            <span>${esc(part.titleEnglish)}</span>
+            <span>${esc(secondaryLabel)}</span>
           </div>
           <ul class="toc-chaps">
             ${chaps
@@ -285,7 +338,7 @@ function generateHtml(): string {
                 (c) => `
               <li>
                 <a href="#${esc(c.id)}">
-                  <span class="toc-num">अध्याय ${String(c.number).padStart(2, '0')}</span>
+                  <span class="toc-num">${IS_EN ? `Chapter ${String(c.number).padStart(2, '0')}` : `अध्याय ${String(c.number).padStart(2, '0')}`}</span>
                   <span class="toc-name">${esc(c.title)}</span>
                 </a>
               </li>
@@ -309,12 +362,12 @@ function generateHtml(): string {
             <div class="gold-rule"></div>
             <p class="part-desc">${esc(part.description)}</p>
             <div class="part-chap-list">
-              <div class="pcl-label">इस भाग के अंतर्गत अध्याय</div>
+              <div class="pcl-label">${IS_EN ? 'Chapters Included in This Part' : 'इस भाग के अंतर्गत अध्याय'}</div>
               ${chaps
                 .map(
                   (c) => `
                 <a href="#${esc(c.id)}" class="pcl-item">
-                  <strong>अध्याय ${c.number}:</strong> ${esc(c.title)}
+                  <strong>${IS_EN ? `Chapter ${c.number}:` : `अध्याय ${c.number}:`}</strong> ${esc(c.title)}
                 </a>
               `
                 )
@@ -328,34 +381,69 @@ function generateHtml(): string {
     .join('\n');
 
   return `<!doctype html>
-<html lang="hi">
+<html lang="${LANG}">
 <head>
   <meta charset="UTF-8" />
   <title>${esc(EBOOK_DATA.meta.title)}</title>
   <style>
     @font-face {
       font-family: 'NotoSansDev';
-      src: url('${fontSansReg}') format('truetype');
+      src: url('${fontSansDevReg}') format('truetype');
       font-weight: 400;
       font-style: normal;
     }
     @font-face {
       font-family: 'NotoSansDev';
-      src: url('${fontSansBold}') format('truetype');
+      src: url('${fontSansDevBold}') format('truetype');
       font-weight: 700;
       font-style: normal;
     }
     @font-face {
       font-family: 'NotoSerifDev';
-      src: url('${fontSerifReg}') format('truetype');
+      src: url('${fontSerifDevReg}') format('truetype');
       font-weight: 400;
       font-style: normal;
     }
     @font-face {
       font-family: 'NotoSerifDev';
-      src: url('${fontSerifBold}') format('truetype');
+      src: url('${fontSerifDevBold}') format('truetype');
       font-weight: 700;
       font-style: normal;
+    }
+    ${
+      IS_EN
+        ? `
+    @font-face {
+      font-family: 'NotoSansEn';
+      src: url('${fontSansEnReg}') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'NotoSansEn';
+      src: url('${fontSansEnBold}') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'NotoSerifEn';
+      src: url('${fontSerifEnReg}') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'NotoSerifEn';
+      src: url('${fontSerifEnBold}') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+    `
+        : ''
+    }
+
+    :root {
+      --font-sans: ${IS_EN ? "'NotoSansEn', 'NotoSansDev', system-ui, sans-serif" : "'NotoSansDev', sans-serif"};
+      --font-serif: ${IS_EN ? "'NotoSerifEn', 'NotoSerifDev', Georgia, serif" : "'NotoSerifDev', 'NotoSansDev', serif"};
     }
 
     @page {
@@ -372,9 +460,9 @@ function generateHtml(): string {
       padding: 0;
       background: #FFFFFF;
       color: #1C1917;
-      font-family: 'NotoSerifDev', 'NotoSansDev', serif;
-      font-size: 11.4pt;
-      line-height: 1.82;
+      font-family: var(--font-serif);
+      font-size: ${IS_EN ? '11.4pt' : '11.4pt'};
+      line-height: ${IS_EN ? '1.86' : '1.82'};
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -419,7 +507,7 @@ function generateHtml(): string {
       right: 18mm;
       display: flex;
       justify-content: space-between;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.5pt;
       letter-spacing: 0.08em;
       color: #F7EEDB;
@@ -435,7 +523,7 @@ function generateHtml(): string {
       background: #24382B;
     }
     .cover-kicker {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10pt;
       color: #DFC388;
       font-weight: 700;
@@ -443,7 +531,7 @@ function generateHtml(): string {
       letter-spacing: 0.05em;
     }
     .cover-title {
-      font-family: 'NotoSerifDev', serif;
+      font-family: var(--font-serif), serif;
       font-size: 25pt;
       line-height: 1.38;
       font-weight: 700;
@@ -457,7 +545,7 @@ function generateHtml(): string {
       margin: 0 0 6mm 0;
     }
     .cover-subtitle {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 11.5pt;
       line-height: 1.7;
       color: #E7E0D3;
@@ -468,7 +556,7 @@ function generateHtml(): string {
       padding-top: 5mm;
       display: flex;
       justify-content: space-between;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.2pt;
       color: #DFC388;
     }
@@ -482,7 +570,7 @@ function generateHtml(): string {
       margin-bottom: 6mm;
     }
     .section-h1 {
-      font-family: 'NotoSerifDev', serif;
+      font-family: var(--font-serif), serif;
       font-size: 20pt;
       font-weight: 700;
       color: #3D5A47;
@@ -498,7 +586,7 @@ function generateHtml(): string {
       margin-bottom: 5mm;
     }
     .disclaimer-card h3 {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 11pt;
       color: #9A3412;
       margin: 0 0 2mm 0;
@@ -522,7 +610,7 @@ function generateHtml(): string {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
     }
     .toc-part-head a {
       font-weight: 700;
@@ -541,7 +629,7 @@ function generateHtml(): string {
     .toc-chaps li {
       border-bottom: 0.5pt dotted #D6CEBE;
       padding: 1.8mm 2mm;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10pt;
     }
     .toc-chaps a {
@@ -560,7 +648,7 @@ function generateHtml(): string {
       border-radius: 6px;
       padding: 4mm 5mm;
       margin-top: 4mm;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.8pt;
     }
     .toc-extra-links a {
@@ -586,7 +674,7 @@ function generateHtml(): string {
       text-align: center;
     }
     .part-en {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10pt;
       letter-spacing: 0.14em;
       color: #78350F;
@@ -594,7 +682,7 @@ function generateHtml(): string {
       margin-bottom: 4mm;
     }
     .part-hi {
-      font-family: 'NotoSerifDev', serif;
+      font-family: var(--font-serif), serif;
       font-size: 24pt;
       color: #3D5A47;
       margin: 0 0 5mm 0;
@@ -619,7 +707,7 @@ function generateHtml(): string {
       padding: 5mm 6mm;
     }
     .pcl-label {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.5pt;
       font-weight: 700;
       color: #3D5A47;
@@ -629,7 +717,7 @@ function generateHtml(): string {
       display: block;
       padding: 2mm 0;
       border-bottom: 0.5pt solid #EDE8DE;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10.5pt;
     }
 
@@ -643,21 +731,21 @@ function generateHtml(): string {
       margin-bottom: 7mm;
     }
     .chapter-kicker {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.5pt;
       font-weight: 700;
       color: #78350F;
       margin-bottom: 2.5mm;
     }
     .chapter-title {
-      font-family: 'NotoSerifDev', serif;
+      font-family: var(--font-serif), serif;
       font-size: 20pt;
       line-height: 1.38;
       color: #1C1917;
       margin: 0 0 2.5mm 0;
     }
     .chapter-subtitle {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10.5pt;
       color: #57534E;
       margin: 0 0 5mm 0;
@@ -669,7 +757,7 @@ function generateHtml(): string {
       padding: 4mm 5mm;
     }
     .takeaways-label {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10pt;
       font-weight: 700;
       color: #3D5A47;
@@ -678,14 +766,14 @@ function generateHtml(): string {
     .takeaways-box ul {
       margin: 0;
       padding-left: 5mm;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.8pt;
       line-height: 1.65;
     }
     .takeaways-box li { margin-bottom: 1.5mm; }
 
     .subhead {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 13pt;
       font-weight: 700;
       color: #3D5A47;
@@ -707,7 +795,7 @@ function generateHtml(): string {
       padding: 4mm 6mm;
     }
     .list-title {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10.8pt;
       font-weight: 700;
       color: #1C1917;
@@ -728,7 +816,7 @@ function generateHtml(): string {
       margin: 5mm 0 6mm 0;
     }
     .table-caption {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10pt;
       font-weight: 700;
       color: #3D5A47;
@@ -737,7 +825,7 @@ function generateHtml(): string {
     table {
       width: 100%;
       border-collapse: collapse;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.2pt;
       line-height: 1.55;
       font-variant-numeric: tabular-nums;
@@ -767,7 +855,7 @@ function generateHtml(): string {
       border-radius: 6px;
       padding: 4.5mm 5.5mm;
       margin: 5mm 0;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
     }
     .callout-fact { background: #E3EBE5; border: 1px solid #3D5A47; }
     .callout-tip { background: #F7EEDB; border: 1px solid #B89146; }
@@ -808,7 +896,7 @@ function generateHtml(): string {
       display: block;
     }
     .diagram-title {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 10pt;
       font-weight: 700;
       color: #3D5A47;
@@ -820,7 +908,7 @@ function generateHtml(): string {
       display: block;
     }
     figure figcaption {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9pt;
       color: #57534E;
       margin-top: 2.2mm;
@@ -836,21 +924,21 @@ function generateHtml(): string {
       padding: 5mm 6mm;
     }
     .worksheet-header {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 11pt;
       font-weight: 700;
       color: #3D5A47;
       margin-bottom: 1.5mm;
     }
     .worksheet-inst {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.5pt;
       color: #57534E;
       margin: 0 0 4mm 0;
     }
     .prompt-item { margin-bottom: 4mm; }
     .prompt-q {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.8pt;
       font-weight: 700;
       margin-bottom: 2mm;
@@ -860,7 +948,7 @@ function generateHtml(): string {
       border-bottom: 0.7pt solid #A8A29E;
     }
     .workbook-kicker {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
       font-size: 9.5pt;
       font-weight: 700;
       color: #78350F;
@@ -875,7 +963,7 @@ function generateHtml(): string {
       border: 1px solid #B89146;
       border-radius: 6px;
       padding: 4.5mm 5.5mm;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
     }
     .sc-title {
       font-size: 10.5pt;
@@ -902,7 +990,7 @@ function generateHtml(): string {
       border-radius: 8px;
       padding: 5mm 6mm;
       margin: 5mm 0 6mm 0;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
     }
     .cs-badge {
       font-size: 8.5pt;
@@ -911,7 +999,7 @@ function generateHtml(): string {
       margin-bottom: 1.5mm;
     }
     .cs-title {
-      font-family: 'NotoSerifDev', serif;
+      font-family: var(--font-serif), serif;
       font-size: 13pt;
       margin: 0 0 1.5mm 0;
       color: #1C1917;
@@ -961,7 +1049,7 @@ function generateHtml(): string {
       border: 1px solid #3D5A47;
       border-radius: 6px;
       padding: 4.5mm 6mm;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
     }
     .summary-label {
       font-size: 10pt;
@@ -977,7 +1065,7 @@ function generateHtml(): string {
 
     /* TEMPLATES */
     .template-page {
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
     }
     .tpl-kicker {
       font-size: 9.5pt;
@@ -986,7 +1074,7 @@ function generateHtml(): string {
       margin-bottom: 2mm;
     }
     .tpl-title {
-      font-family: 'NotoSerifDev', serif;
+      font-family: var(--font-serif), serif;
       font-size: 17pt;
       color: #3D5A47;
       margin: 0 0 2.5mm 0;
@@ -1036,7 +1124,7 @@ function generateHtml(): string {
       border-radius: 6px;
       padding: 4mm 5mm;
       margin-bottom: 3.5mm;
-      font-family: 'NotoSansDev', sans-serif;
+      font-family: var(--font-sans), sans-serif;
     }
     .ref-cat { font-size: 8.5pt; font-weight: 700; color: #78350F; }
     .ref-title { font-size: 10.2pt; font-weight: 700; color: #1C1917; margin: 1mm 0; }
@@ -1050,35 +1138,55 @@ function generateHtml(): string {
   <!-- COVER PAGE -->
   <section class="cover-page">
     <div class="cover-photo-wrap">
-      <img src="${coverImage}" alt="प्रीमियम महिला मसाज एवं वेलनेस गाइड" />
+      <img src="${coverImage}" alt="${IS_EN ? 'Ladies Massage & Wellness Business Guide' : 'प्रीमियम महिला मसाज एवं वेलनेस गाइड'}" />
       <div class="cover-scrim"></div>
       <div class="cover-top-badge">
-        <span>व्यावसायिक हिंदी ई-बुक गाइड</span>
-        <span>${esc(EBOOK_DATA.meta.researchDate)} संस्करण</span>
+        <span>${IS_EN ? 'COMMERCIAL ENGLISH BUSINESS E-BOOK' : 'व्यावसायिक हिंदी ई-बुक गाइड'}</span>
+        <span>${IS_EN ? `${esc(EBOOK_DATA.meta.researchDate)} Edition` : `${esc(EBOOK_DATA.meta.researchDate)} संस्करण`}</span>
       </div>
     </div>
     <div class="cover-content">
       <div>
-        <div class="cover-kicker">महिला उद्यमिता एवं वेलनेस बिज़नेस हैंडबुक • 21 अध्याय + 15 टेम्पलेट्स</div>
+        <div class="cover-kicker">${
+          IS_EN
+            ? "WOMEN'S ENTREPRENEURSHIP & WELLNESS HANDBOOK • 21 CHAPTERS + 15 TEMPLATES"
+            : 'महिला उद्यमिता एवं वेलनेस बिज़नेस हैंडबुक • 21 अध्याय + 15 टेम्पलेट्स'
+        }</div>
         <h1 class="cover-title">${esc(EBOOK_DATA.meta.title)}</h1>
         <div class="cover-gold-line"></div>
         <p class="cover-subtitle">${esc(EBOOK_DATA.meta.subtitle)}</p>
       </div>
       <div class="cover-bottom-bar">
-        <span>6 भाग • 21 विस्तृत अध्याय • 15 कस्टमाइज़ेबल संसाधन</span>
-        <span>सत्यापित भारतीय डेटा व कानूनी गाइड</span>
+        <span>${
+          IS_EN
+            ? '6 Parts • 21 Detailed Chapters • 15 Customizable Templates'
+            : '6 भाग • 21 विस्तृत अध्याय • 15 कस्टमाइज़ेबल संसाधन'
+        }</span>
+        <span>${IS_EN ? 'Verified Indian Data & Legal Guide' : 'सत्यापित भारतीय डेटा व कानूनी गाइड'}</span>
       </div>
     </div>
   </section>
 
   <!-- COPYRIGHT & DISCLAIMER -->
   <section class="page-break" id="disclaimer">
-    <h1 class="section-h1">प्रकाशन सूचना, अनुसंधान पद्धति एवं महत्वपूर्ण अस्वीकरण</h1>
+    <h1 class="section-h1">${
+      IS_EN
+        ? 'Publication Notice, Research Methodology & Important Disclaimers'
+        : 'प्रकाशन सूचना, अनुसंधान पद्धति एवं महत्वपूर्ण अस्वीकरण'
+    }</h1>
     <div class="front-box">
-      <p class="body-para"><strong>पुस्तक शीर्षक:</strong> ${esc(EBOOK_DATA.meta.title)}</p>
-      <p class="body-para"><strong>संस्करण व अनुसंधान तिथि:</strong> ${esc(EBOOK_DATA.meta.edition)}</p>
-      <p class="body-para"><strong>लक्षित पाठक वर्ग:</strong> भारतीय गृहिणियां, स्वरोजगार चाहने वाली महिलाएं, ब्यूटीशियन, महिला वेलनेस उद्यमी और छोटे स्पा स्टूडियो संचालिकाएं।</p>
-      <p class="body-para" style="margin-bottom:0;"><strong>तथ्य-जांच मानक:</strong> इस पुस्तक में दिए गए सभी सरकारी पंजीकरण नियम (Udyam, GST, B&amp;WSSC, PMMY), उद्योग आंकड़े और उपकरण मूल्य भारत सरकार के आधिकारिक पोर्टलों तथा दिसंबर 2026 के उपलब्ध बाजार अनुसंधान पर आधारित हैं। जहां भी अनुमानित उदाहरण दिए गए हैं, वहां उन्हें स्पष्ट रूप से अनुमान या काल्पनिक परिदृश्य के रूप में चिह्नित किया गया है।</p>
+      <p class="body-para"><strong>${IS_EN ? 'Book Title:' : 'पुस्तक शीर्षक:'}</strong> ${esc(EBOOK_DATA.meta.title)}</p>
+      <p class="body-para"><strong>${IS_EN ? 'Edition & Research Date:' : 'संस्करण व अनुसंधान तिथि:'}</strong> ${esc(EBOOK_DATA.meta.edition)}</p>
+      <p class="body-para"><strong>${IS_EN ? 'Intended Readership:' : 'लक्षित पाठक वर्ग:'}</strong> ${
+        IS_EN
+          ? 'Indian homemakers, women seeking dignified self-employment, beauticians transitioning into bodywork, aspiring women entrepreneurs, and solo studio founders.'
+          : 'भारतीय गृहिणियां, स्वरोजगार चाहने वाली महिलाएं, ब्यूटीशियन, महिला वेलनेस उद्यमी और छोटे स्पा स्टूडियो संचालिकाएं।'
+      }</p>
+      <p class="body-para" style="margin-bottom:0;"><strong>${IS_EN ? 'Fact-Checking Standard:' : 'तथ्य-जांच मानक:'}</strong> ${
+        IS_EN
+          ? 'All government registration rules (Udyam, GST SAC 999729, B&WSSC, PMMY), industry benchmarks, and Indian equipment prices cited in this edition are verified against official Government of India portals and December 2026 market data. Wherever financial projections or case profiles are illustrative, they are explicitly marked as hypothetical scenarios.'
+          : 'इस पुस्तक में दिए गए सभी सरकारी पंजीकरण नियम (Udyam, GST, B&WSSC, PMMY), उद्योग आंकड़े और उपकरण मूल्य भारत सरकार के आधिकारिक पोर्टलों तथा दिसंबर 2026 के उपलब्ध बाजार अनुसंधान पर आधारित हैं। जहां भी अनुमानित उदाहरण दिए गए हैं, वहां उन्हें स्पष्ट रूप से अनुमान या काल्पनिक परिदृश्य के रूप में चिह्नित किया गया है।'
+      }</p>
     </div>
     ${EBOOK_DATA.disclaimer
       .map(
@@ -1094,17 +1202,21 @@ function generateHtml(): string {
 
   <!-- CLICKABLE TABLE OF CONTENTS -->
   <section class="page-break" id="toc">
-    <h1 class="section-h1">विषय-सूची (क्लिकेबल Table of Contents)</h1>
-    <p class="tpl-note">डिजिटल PDF में किसी भी अध्याय या संसाधन पर क्लिक करके सीधे उस पृष्ठ पर जाएं:</p>
+    <h1 class="section-h1">${IS_EN ? 'Table of Contents (Clickable Navigation)' : 'विषय-सूची (क्लिकेबल Table of Contents)'}</h1>
+    <p class="tpl-note">${
+      IS_EN
+        ? 'In the digital PDF, click any chapter or resource below to jump straight to that page:'
+        : 'डिजिटल PDF में किसी भी अध्याय या संसाधन पर क्लिक करके सीधे उस पृष्ठ पर जाएं:'
+    }</p>
     <div class="toc-extra-links" style="margin-top:0; margin-bottom:4mm;">
-      <a href="#disclaimer">• प्रकाशन सूचना एवं महत्वपूर्ण अस्वीकरण (Disclaimer)</a>
-      <a href="#intro">• प्रस्तावना: महिला वेलनेस क्रांति और पुस्तक उपयोग गाइड</a>
+      <a href="#disclaimer">• ${IS_EN ? 'Publication Notice & Important Disclaimers' : 'प्रकाशन सूचना एवं महत्वपूर्ण अस्वीकरण (Disclaimer)'}</a>
+      <a href="#intro">• ${IS_EN ? "Introduction: The Women's Wellness Opportunity & How to Use This Guide" : 'प्रस्तावना: महिला वेलनेस क्रांति और पुस्तक उपयोग गाइड'}</a>
     </div>
     ${tocPartsHtml}
     <div class="toc-part">
       <div class="toc-part-head">
-        <a href="#templates-hub">परिशिष्ट: 15 प्रीमियम बिज़नेस संसाधन एवं टेम्पलेट्स</a>
-        <span>APPENDIX: Ready-to-Use Templates &amp; Checklists</span>
+        <a href="#templates-hub">${IS_EN ? 'APPENDIX: 15 Ready-to-Use Business Templates & Forms' : 'परिशिष्ट: 15 प्रीमियम बिज़नेस संसाधन एवं टेम्पलेट्स'}</a>
+        <span>${IS_EN ? 'Print & Customize Toolkit' : 'APPENDIX: Ready-to-Use Templates & Checklists'}</span>
       </div>
       <ul class="toc-chaps">
         ${EBOOK_DATA.templates
@@ -1112,7 +1224,7 @@ function generateHtml(): string {
             (t) => `
           <li>
             <a href="#${esc(t.id)}">
-              <span class="toc-num">संसाधन ${String(t.number).padStart(2, '0')}</span>
+              <span class="toc-num">${IS_EN ? `Template ${String(t.number).padStart(2, '0')}` : `संसाधन ${String(t.number).padStart(2, '0')}`}</span>
               <span class="toc-name">${esc(t.title.replace(/^\d+\.\s*/, ''))}</span>
             </a>
           </li>
@@ -1122,14 +1234,14 @@ function generateHtml(): string {
       </ul>
     </div>
     <div class="toc-extra-links">
-      <a href="#conclusion">• निष्कर्ष एवं अगले कदम</a>
-      <a href="#references">• सत्यापित स्रोत एवं संदर्भ लिंक (References &amp; Official Links)</a>
+      <a href="#conclusion">• ${IS_EN ? 'Conclusion & Immediate Next Steps' : 'निष्कर्ष एवं अगले कदम'}</a>
+      <a href="#references">• ${IS_EN ? 'Verified Sources & Official Reference Links' : 'सत्यापित स्रोत एवं संदर्भ लिंक (References & Official Links)'}</a>
     </div>
   </section>
 
   <!-- INTRODUCTION -->
   <section class="page-break" id="intro">
-    <h1 class="section-h1">प्रस्तावना (Introduction)</h1>
+    <h1 class="section-h1">${IS_EN ? 'Introduction' : 'प्रस्तावना (Introduction)'}</h1>
     ${EBOOK_DATA.introduction
       .map(
         (sec) => `
@@ -1139,8 +1251,12 @@ function generateHtml(): string {
       )
       .join('')}
     <div class="callout callout-tip avoid-break">
-      <div class="callout-title">पुस्तक के भीतर क्या विशेष है?</div>
-      <p>इस ई-बुक में 6 भागों के अंतर्गत 21 विस्तृत अध्याय, 41+ संपादकीय चित्र, फ्लोर प्लान व तकनीकी आरेख, 5 यथार्थवादी काल्पनिक केस स्टडीज, 30-दिवसीय दैनिक कार्ययोजना, व्यावहारिक अभ्यास और 15 प्रिंट-रेडी टेम्पलेट्स शामिल हैं।</p>
+      <div class="callout-title">${IS_EN ? 'What Makes This Handbook Practical?' : 'पुस्तक के भीतर क्या विशेष है?'}</div>
+      <p>${
+        IS_EN
+          ? 'This e-book brings together 21 detailed chapters across 6 structured parts, 13 editorial photographs, floor-plan & massage stroke diagrams, 5 realistic illustrative case studies, a day-by-day 30-day action plan, self-check workbooks, and 15 print-ready templates.'
+          : 'इस ई-बुक में 6 भागों के अंतर्गत 21 विस्तृत अध्याय, 41+ संपादकीय चित्र, फ्लोर प्लान व तकनीकी आरेख, 5 यथार्थवादी काल्पनिक केस स्टडीज, 30-दिवसीय दैनिक कार्ययोजना, व्यावहारिक अभ्यास और 15 प्रिंट-रेडी टेम्पलेट्स शामिल हैं।'
+      }</p>
     </div>
   </section>
 
@@ -1151,11 +1267,15 @@ function generateHtml(): string {
   <section class="part-opener page-break" id="templates-hub">
     <div class="part-frame">
       <div class="part-en">PREMIUM BUSINESS TOOLKIT · READY TO USE</div>
-      <h1 class="part-hi">परिशिष्ट: 15 प्रीमियम बिज़नेस संसाधन एवं टेम्पलेट्स</h1>
+      <h1 class="part-hi">${IS_EN ? 'Appendix: 15 Ready-to-Use Business Templates & Forms' : 'परिशिष्ट: 15 प्रीमियम बिज़नेस संसाधन एवं टेम्पलेट्स'}</h1>
       <div class="gold-rule"></div>
-      <p class="part-desc">नीचे दिए गए सभी 15 चेकलिस्ट, फॉर्म, प्राइसिंग शीट, व्हाट्सएप स्क्रिप्ट और बहीखाता टेम्पलेट्स को प्रिंट करें या अपने ब्रांड के अनुसार उपयोग करें।</p>
+      <p class="part-desc">${
+        IS_EN
+          ? 'Print or copy any of these 15 checklists, client intake & consent forms, pricing menus, WhatsApp scripts, and accounting ledgers and customize them with your brand name.'
+          : 'नीचे दिए गए सभी 15 चेकलिस्ट, फॉर्म, प्राइसिंग शीट, व्हाट्सएप स्क्रिप्ट और बहीखाता टेम्पलेट्स को प्रिंट करें या अपने ब्रांड के अनुसार उपयोग करें।'
+      }</p>
       <div class="part-chap-list">
-        <div class="pcl-label">शामिल संसाधनों की सूची</div>
+        <div class="pcl-label">${IS_EN ? 'Included Resources' : 'शामिल संसाधनों की सूची'}</div>
         ${EBOOK_DATA.templates
           .map((t) => `<a href="#${esc(t.id)}" class="pcl-item">${esc(t.title)}</a>`)
           .join('')}
@@ -1167,7 +1287,7 @@ function generateHtml(): string {
 
   <!-- CONCLUSION -->
   <section class="page-break" id="conclusion">
-    <h1 class="section-h1">निष्कर्ष (Conclusion)</h1>
+    <h1 class="section-h1">${IS_EN ? 'Conclusion' : 'निष्कर्ष (Conclusion)'}</h1>
     ${EBOOK_DATA.conclusion
       .map(
         (sec) => `
@@ -1180,8 +1300,12 @@ function generateHtml(): string {
 
   <!-- VERIFIED REFERENCES -->
   <section class="page-break" id="references">
-    <h1 class="section-h1">संदर्भ एवं सत्यापित स्रोत (References &amp; Official URLs)</h1>
-    <p class="tpl-note">अनुसंधान अद्यतन तिथि: ${esc(EBOOK_DATA.meta.researchDate)}। सभी नीतियां व बाजार आंकड़े नीचे दिए गए आधिकारिक सरकारी पोर्टलों और प्रतिष्ठित शोध संस्थानों से सत्यापित हैं:</p>
+    <h1 class="section-h1">${IS_EN ? 'Verified Sources & Official References' : 'संदर्भ एवं सत्यापित स्रोत (References & Official URLs)'}</h1>
+    <p class="tpl-note">${
+      IS_EN
+        ? `Research updated: ${esc(EBOOK_DATA.meta.researchDate)}. All policies and market figures are cross-checked against the official government portals and industry sources listed below:`
+        : `अनुसंधान अद्यतन तिथि: ${esc(EBOOK_DATA.meta.researchDate)}। सभी नीतियां व बाजार आंकड़े नीचे दिए गए आधिकारिक सरकारी पोर्टलों और प्रतिष्ठित शोध संस्थानों से सत्यापित हैं:`
+    }</p>
     ${EBOOK_DATA.references
       .map(
         (r) => `
@@ -1203,6 +1327,6 @@ function generateHtml(): string {
 
 const outDir = path.resolve(process.cwd(), '.playwright-cli');
 fs.mkdirSync(outDir, { recursive: true });
-const outHtmlPath = path.join(outDir, 'ebook-print.html');
+const outHtmlPath = path.join(outDir, IS_EN ? 'ebook-print-en.html' : 'ebook-print.html');
 fs.writeFileSync(outHtmlPath, generateHtml(), 'utf8');
 console.log('Generated print HTML at:', outHtmlPath);

@@ -1,3 +1,5 @@
+export type Language = 'hi' | 'en';
+
 export interface TableData {
   caption?: string;
   headers: string[];

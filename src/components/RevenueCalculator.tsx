@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { Language } from '../types/ebook';
 import {
   calculateBusinessScenario,
   calculateInvestmentBreakEven,
@@ -8,7 +9,8 @@ import {
 
 interface PresetModel {
   id: string;
-  label: string;
+  labelHi: string;
+  labelEn: string;
   investment: number;
   config: DailyScenarioInput;
 }
@@ -16,7 +18,8 @@ interface PresetModel {
 const PRESETS: PresetModel[] = [
   {
     id: '5k',
-    label: '₹5,000 माइक्रो',
+    labelHi: '₹5,000 माइक्रो',
+    labelEn: '₹5,000 Micro Starter',
     investment: 5000,
     config: {
       clientsPerDay: 2,
@@ -32,7 +35,8 @@ const PRESETS: PresetModel[] = [
   },
   {
     id: '10k',
-    label: '₹10,000 होम बेसिक',
+    labelHi: '₹10,000 होम बेसिक',
+    labelEn: '₹10,000 Home Basic',
     investment: 10000,
     config: {
       clientsPerDay: 3,
@@ -48,7 +52,8 @@ const PRESETS: PresetModel[] = [
   },
   {
     id: '25k',
-    label: '₹25,000 प्रोफेशनल होम (₹5K/दिन लक्ष्य)',
+    labelHi: '₹25,000 प्रोफेशनल होम (₹5K/दिन लक्ष्य)',
+    labelEn: '₹25,000 Pro Home (₹5K/Day Target)',
     investment: 25000,
     config: {
       clientsPerDay: 4,
@@ -64,7 +69,8 @@ const PRESETS: PresetModel[] = [
   },
   {
     id: '50k',
-    label: '₹50,000 प्रीमियम रूम',
+    labelHi: '₹50,000 प्रीमियम रूम',
+    labelEn: '₹50,000 Premium Room',
     investment: 50000,
     config: {
       clientsPerDay: 4,
@@ -80,7 +86,8 @@ const PRESETS: PresetModel[] = [
   },
   {
     id: '1l',
-    label: '₹1,00,000 छोटा स्टूडियो',
+    labelHi: '₹1,00,000 छोटा स्टूडियो',
+    labelEn: '₹1,00,000 Small Studio',
     investment: 100000,
     config: {
       clientsPerDay: 5,
@@ -96,7 +103,8 @@ const PRESETS: PresetModel[] = [
   },
 ];
 
-export function RevenueCalculator() {
+export function RevenueCalculator({ lang }: { lang: Language }) {
+  const isEn = lang === 'en';
   const [selectedPresetId, setSelectedPresetId] = useState<string>('25k');
   const [investment, setInvestment] = useState<number>(25000);
   const [input, setInput] = useState<DailyScenarioInput>(PRESETS[2].config);
@@ -133,13 +141,19 @@ export function RevenueCalculator() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-8 border-b border-[#D6CEBE] pb-6">
           <div className="text-xs font-semibold tracking-wider text-[#78350F]">
-            अध्याय 12 और 13 पर आधारित · इंटरैक्टिव वित्तीय मॉडल
+            {isEn
+              ? 'Based on Chapters 12 & 13 · Interactive Financial Model'
+              : 'अध्याय 12 और 13 पर आधारित · इंटरैक्टिव वित्तीय मॉडल'}
           </div>
           <h2 className="font-editorial mt-1 text-3xl font-bold text-[#1C1917]">
-            दैनिक ₹5,000 लक्ष्य, खर्च एवं ब्रेक-ईवन कैलकुलेटर
+            {isEn
+              ? 'Daily ₹5,000 Target, Expenses & Break-Even Calculator'
+              : 'दैनिक ₹5,000 लक्ष्य, खर्च एवं ब्रेक-ईवन कैलकुलेटर'}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-            अपनी पूंजी, ग्राहकों की संख्या और शहर के किराए के अनुसार यथार्थवादी मासिक राजस्व, संचालन खर्च और 75% धीमे-महीने (Slow-Month Buffer) का शुद्ध मुनाफा जांचें।
+            {isEn
+              ? 'Adjust your startup budget, daily bookings, and rent to inspect realistic monthly gross revenue, operating costs, and a 75% Slow-Month Buffer net profit estimate.'
+              : 'अपनी पूंजी, ग्राहकों की संख्या और शहर के किराए के अनुसार यथार्थवादी मासिक राजस्व, संचालन खर्च और 75% धीमे-महीने (Slow-Month Buffer) का शुद्ध मुनाफा जांचें।'}
           </p>
         </div>
 
@@ -156,7 +170,7 @@ export function RevenueCalculator() {
                   : 'border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#E3EBE5]'
               }`}
             >
-              {p.label}
+              {isEn ? p.labelEn : p.labelHi}
             </button>
           ))}
         </div>
@@ -167,7 +181,7 @@ export function RevenueCalculator() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="text-xs font-semibold text-[#1C1917]">
-                  प्रारंभिक निवेश पूंजी (₹)
+                  {isEn ? 'Initial Startup Capital (₹)' : 'प्रारंभिक निवेश पूंजी (₹)'}
                 </span>
                 <input
                   type="number"
@@ -181,7 +195,7 @@ export function RevenueCalculator() {
 
               <label className="block">
                 <span className="text-xs font-semibold text-[#1C1917]">
-                  कार्य दिवस प्रति माह (दिन)
+                  {isEn ? 'Working Days per Month' : 'कार्य दिवस प्रति माह (दिन)'}
                 </span>
                 <input
                   type="number"
@@ -198,8 +212,10 @@ export function RevenueCalculator() {
 
             <label className="block">
               <div className="flex justify-between text-xs font-semibold text-[#1C1917]">
-                <span>औसत ग्राहक प्रतिदिन</span>
-                <span className="tabular-nums text-[#3D5A47]">{input.clientsPerDay} ग्राहक/दिन</span>
+                <span>{isEn ? 'Average Clients per Day' : 'औसत ग्राहक प्रतिदिन'}</span>
+                <span className="tabular-nums text-[#3D5A47]">
+                  {input.clientsPerDay} {isEn ? 'clients/day' : 'ग्राहक/दिन'}
+                </span>
               </div>
               <input
                 type="range"
@@ -214,7 +230,9 @@ export function RevenueCalculator() {
 
             <label className="block">
               <div className="flex justify-between text-xs font-semibold text-[#1C1917]">
-                <span>औसत सेवा शुल्क (Average Ticket ₹)</span>
+                <span>
+                  {isEn ? 'Average Service Fee (Ticket ₹)' : 'औसत सेवा शुल्क (Average Ticket ₹)'}
+                </span>
                 <span className="tabular-nums text-[#3D5A47]">
                   {formatINR(input.averageServicePrice)}
                 </span>
@@ -235,7 +253,7 @@ export function RevenueCalculator() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="text-xs font-semibold text-[#1C1917]">
-                  तेल व डिस्पोजेबल / ग्राहक (₹)
+                  {isEn ? 'Oil & Disposables / Client (₹)' : 'तेल व डिस्पोजेबल / ग्राहक (₹)'}
                 </span>
                 <input
                   type="number"
@@ -250,7 +268,7 @@ export function RevenueCalculator() {
 
               <label className="block">
                 <span className="text-xs font-semibold text-[#1C1917]">
-                  मासिक किराया (होम में ₹0)
+                  {isEn ? 'Monthly Rent (₹0 at Home)' : 'मासिक किराया (होम में ₹0)'}
                 </span>
                 <input
                   type="number"
@@ -266,7 +284,7 @@ export function RevenueCalculator() {
 
               <label className="block">
                 <span className="text-xs font-semibold text-[#1C1917]">
-                  बिजली, लॉन्ड्री व मार्केटिंग (₹/माह)
+                  {isEn ? 'Power, Laundry & Marketing (₹/mo)' : 'बिजली, लॉन्ड्री व मार्केटिंग (₹/माह)'}
                 </span>
                 <input
                   type="number"
@@ -290,7 +308,7 @@ export function RevenueCalculator() {
 
               <label className="block">
                 <span className="text-xs font-semibold text-[#1C1917]">
-                  सहायक स्टाफ कमीशन (%)
+                  {isEn ? 'Assistant Staff Commission (%)' : 'सहायक स्टाफ कमीशन (%)'}
                 </span>
                 <input
                   type="number"
@@ -313,65 +331,92 @@ export function RevenueCalculator() {
           <div className="flex flex-col justify-between rounded-xl border border-[#D6CEBE] bg-[#FFFFFF] p-6 lg:col-span-6">
             <div>
               <div className="text-xs font-semibold text-[#78350F]">
-                अनुमानित परिदृश्य परिणाम (Target Scenario Output)
+                {isEn
+                  ? 'Target Scenario Output (Educational Model)'
+                  : 'अनुमानित परिदृश्य परिणाम (Target Scenario Output)'}
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-[#3D5A47] bg-[#E3EBE5] p-4">
-                  <div className="text-xs text-[#3D5A47]">दैनिक सकल राजस्व लक्ष्य</div>
+                  <div className="text-xs text-[#3D5A47]">
+                    {isEn ? 'Target Daily Gross Revenue' : 'दैनिक सकल राजस्व लक्ष्य'}
+                  </div>
                   <div className="font-editorial mt-1 text-3xl font-bold tabular-nums text-[#1C1917]">
                     {formatINR(result.dailyRevenue)}
                   </div>
                   <div className="mt-1 text-xs text-[#44403C]">
-                    {input.clientsPerDay} ग्राहक × {formatINR(input.averageServicePrice)}
+                    {input.clientsPerDay} {isEn ? 'clients' : 'ग्राहक'} ×{' '}
+                    {formatINR(input.averageServicePrice)}
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-[#B89146] bg-[#F7EEDB] p-4">
-                  <div className="text-xs text-[#78350F]">मासिक शुद्ध मुनाफा (100% स्तर)</div>
+                  <div className="text-xs text-[#78350F]">
+                    {isEn ? 'Monthly Net Profit (100% Occupancy)' : 'मासिक शुद्ध मुनाफा (100% स्तर)'}
+                  </div>
                   <div className="font-editorial mt-1 text-3xl font-bold tabular-nums text-[#1C1917]">
                     {formatINR(result.monthlyNetProfit)}
                   </div>
                   <div className="mt-1 text-xs tabular-nums text-[#44403C]">
-                    मार्जिन: {result.profitMarginPercent}%
+                    {isEn ? 'Margin' : 'मार्जिन'}: {result.profitMarginPercent}%
                   </div>
                 </div>
               </div>
 
               <dl className="mt-6 divide-y divide-[#E5DFD3] text-sm tabular-nums">
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-[#57534E]">मासिक सकल राजस्व ({input.workingDaysPerMonth} दिन)</dt>
+                  <dt className="text-[#57534E]">
+                    {isEn
+                      ? `Monthly Gross Revenue (${input.workingDaysPerMonth} days)`
+                      : `मासिक सकल राजस्व (${input.workingDaysPerMonth} दिन)`}
+                  </dt>
                   <dd className="font-semibold text-[#1C1917]">
                     {formatINR(result.monthlyGrossRevenue)}
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-[#57534E]">कुल मासिक खर्च (सामग्री + फिक्स्ड + स्टाफ)</dt>
+                  <dt className="text-[#57534E]">
+                    {isEn
+                      ? 'Total Monthly Expenses (Supplies + Fixed + Staff)'
+                      : 'कुल मासिक खर्च (सामग्री + फिक्स्ड + स्टाफ)'}
+                  </dt>
                   <dd className="font-semibold text-[#9A3412]">
                     - {formatINR(result.totalMonthlyExpenses)}
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
                   <dt className="font-medium text-[#1C1917]">
-                    धीमे माह (75% ऑक्यूपेंसी) यथार्थवादी शुद्ध लाभ
+                    {isEn
+                      ? 'Slow Month (75% Occupancy) Realistic Net Profit'
+                      : 'धीमे माह (75% ऑक्यूपेंसी) यथार्थवादी शुद्ध लाभ'}
                   </dt>
                   <dd className="font-bold text-[#3D5A47]">
                     {formatINR(result.realisticSlowMonthNetProfit)}
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-[#57534E]">अनुमानित ब्रेक-ईवन अवधि (निवेश वापसी)</dt>
+                  <dt className="text-[#57534E]">
+                    {isEn
+                      ? 'Estimated Break-Even Period (Capital Payback)'
+                      : 'अनुमानित ब्रेक-ईवन अवधि (निवेश वापसी)'}
+                  </dt>
                   <dd className="font-bold text-[#78350F]">
                     {breakEven.breakEvenMonths !== null
-                      ? `${breakEven.breakEvenMonths} महीने`
-                      : 'लाभ नकारात्मक है'}
+                      ? isEn
+                        ? `${breakEven.breakEvenMonths} months`
+                        : `${breakEven.breakEvenMonths} महीने`
+                      : isEn
+                        ? 'Negative margin'
+                        : 'लाभ नकारात्मक है'}
                   </dd>
                 </div>
               </dl>
             </div>
 
             <p className="mt-5 rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] p-3 text-xs leading-relaxed text-[#57534E]">
-              अस्वीकरण: यह कैलकुलेटर केवल योजना व शैक्षिक सिमुलेशन के लिए है। वास्तविक आय ग्राहक संख्या, मौसमी मांग और आपके स्थानीय खर्चों पर निर्भर करेगी।
+              {isEn
+                ? 'Disclaimer: This calculator is strictly an educational planning simulation. Actual income depends on daily booking consistency, seasonal demand, and local operating expenses.'
+                : 'अस्वीकरण: यह कैलकुलेटर केवल योजना व शैक्षिक सिमुलेशन के लिए है। वास्तविक आय ग्राहक संख्या, मौसमी मांग और आपके स्थानीय खर्चों पर निर्भर करेगी।'}
             </p>
           </div>
         </div>

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { EBOOK_DATA } from '../data/ebookIndex';
+import { getEbookData } from '../data/ebookIndex';
 import { renderDiagramSvg } from '../data/diagrams';
-import type { Chapter, ContentBlock, TableData } from '../types/ebook';
+import type { Chapter, ContentBlock, Language, TableData } from '../types/ebook';
 import { resolveAssetUrl } from '../utils/assetUrl';
 
 function PhotoBlock({ src, alt, caption }: { src: string; alt: string; caption: string }) {
@@ -75,7 +75,8 @@ function TableBlock({ data }: { data: TableData }) {
   );
 }
 
-function renderChapterBlock(block: ContentBlock, idx: number) {
+function renderChapterBlock(block: ContentBlock, idx: number, lang: Language) {
+  const isEn = lang === 'en';
   switch (block.type) {
     case 'subheading':
       return (
@@ -149,7 +150,7 @@ function renderChapterBlock(block: ContentBlock, idx: number) {
           <div className="mb-2 text-xs font-bold text-[#3D5A47]">{block.title}</div>
           <div
             className="w-full overflow-hidden rounded-lg"
-            dangerouslySetInnerHTML={{ __html: renderDiagramSvg(block.id) }}
+            dangerouslySetInnerHTML={{ __html: renderDiagramSvg(block.id, lang) }}
           />
           <figcaption className="mt-2 text-xs leading-relaxed text-[#57534E]">
             {block.caption}
@@ -172,7 +173,7 @@ function renderChapterBlock(block: ContentBlock, idx: number) {
                 </span>
                 <textarea
                   rows={2}
-                  placeholder="यहाँ अपने नोट्स लिखें..."
+                  placeholder={isEn ? 'Write your notes here...' : 'यहाँ अपने नोट्स लिखें...'}
                   className="w-full rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#3D5A47] focus:outline-none"
                 />
               </label>
@@ -197,34 +198,40 @@ function renderChapterBlock(block: ContentBlock, idx: number) {
 
           <div className="mt-4 grid grid-cols-1 gap-3 text-xs leading-relaxed text-[#292524] sm:grid-cols-2">
             <div>
-              <strong>प्रारंभिक निवेश:</strong> {cs.startingInvestment}
+              <strong>{isEn ? 'Starting Investment:' : 'प्रारंभिक निवेश:'}</strong> {cs.startingInvestment}
             </div>
             <div>
-              <strong>सेवाएं:</strong> {cs.servicesOffered.join(' · ')}
+              <strong>{isEn ? 'Services:' : 'सेवाएं:'}</strong> {cs.servicesOffered.join(' · ')}
             </div>
             <div>
-              <strong>प्राइसिंग:</strong> {cs.pricingStrategy}
+              <strong>{isEn ? 'Pricing:' : 'प्राइसिंग:'}</strong> {cs.pricingStrategy}
             </div>
             <div>
-              <strong>मार्केटिंग:</strong> {cs.marketingStrategy}
+              <strong>{isEn ? 'Marketing:' : 'मार्केटिंग:'}</strong> {cs.marketingStrategy}
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] p-3">
-              <div className="text-[11px] text-[#57534E]">मासिक राजस्व</div>
+              <div className="text-[11px] text-[#57534E]">
+                {isEn ? 'Monthly Revenue' : 'मासिक राजस्व'}
+              </div>
               <div className="mt-0.5 text-sm font-bold tabular-nums text-[#1C1917]">
                 {cs.monthlyRevenue}
               </div>
             </div>
             <div className="rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] p-3">
-              <div className="text-[11px] text-[#57534E]">मासिक खर्च</div>
+              <div className="text-[11px] text-[#57534E]">
+                {isEn ? 'Monthly Expenses' : 'मासिक खर्च'}
+              </div>
               <div className="mt-0.5 text-sm font-bold tabular-nums text-[#1C1917]">
                 {cs.monthlyExpenses}
               </div>
             </div>
             <div className="rounded-lg border border-[#3D5A47] bg-[#E3EBE5] p-3">
-              <div className="text-[11px] text-[#3D5A47]">अनुमानित शुद्ध लाभ</div>
+              <div className="text-[11px] text-[#3D5A47]">
+                {isEn ? 'Est. Net Profit' : 'अनुमानित शुद्ध लाभ'}
+              </div>
               <div className="mt-0.5 text-sm font-bold tabular-nums text-[#3D5A47]">
                 {cs.netProfit}
               </div>
@@ -233,7 +240,9 @@ function renderChapterBlock(block: ContentBlock, idx: number) {
 
           <div className="mt-4 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
             <div>
-              <div className="mb-1 font-bold text-[#9A3412]">चुनौतियां</div>
+              <div className="mb-1 font-bold text-[#9A3412]">
+                {isEn ? 'Challenges' : 'चुनौतियां'}
+              </div>
               <ul className="list-disc space-y-1 pl-4 text-[#44403C]">
                 {cs.challenges.map((c, i) => (
                   <li key={i}>{c}</li>
@@ -241,7 +250,9 @@ function renderChapterBlock(block: ContentBlock, idx: number) {
               </ul>
             </div>
             <div>
-              <div className="mb-1 font-bold text-[#3D5A47]">मुख्य सीख</div>
+              <div className="mb-1 font-bold text-[#3D5A47]">
+                {isEn ? 'Key Lessons' : 'मुख्य सीख'}
+              </div>
               <ul className="list-disc space-y-1 pl-4 text-[#44403C]">
                 {cs.lessonsLearned.map((l, i) => (
                   <li key={i}>{l}</li>
@@ -255,14 +266,16 @@ function renderChapterBlock(block: ContentBlock, idx: number) {
   }
 }
 
-export function BookReader() {
+export function BookReader({ lang }: { lang: Language }) {
+  const isEn = lang === 'en';
+  const ebookData = useMemo(() => getEbookData(lang), [lang]);
   const [selectedChapterNum, setSelectedChapterNum] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [partFilter, setPartFilter] = useState<number | 'all'>('all');
 
   const filteredChapters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return EBOOK_DATA.chapters.filter((ch) => {
+    return ebookData.chapters.filter((ch) => {
       if (partFilter !== 'all' && ch.partNumber !== partFilter) return false;
       if (!q) return true;
       return (
@@ -272,10 +285,10 @@ export function BookReader() {
         ch.summary.toLowerCase().includes(q)
       );
     });
-  }, [searchQuery, partFilter]);
+  }, [ebookData, searchQuery, partFilter]);
 
   const activeChapter: Chapter =
-    EBOOK_DATA.chapters.find((c) => c.number === selectedChapterNum) ?? EBOOK_DATA.chapters[0];
+    ebookData.chapters.find((c) => c.number === selectedChapterNum) ?? ebookData.chapters[0];
 
   const handleSelectChapter = (num: number) => {
     setSelectedChapterNum(num);
@@ -291,10 +304,14 @@ export function BookReader() {
         <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#D6CEBE] pb-6 md:flex-row md:items-end">
           <div>
             <div className="text-xs font-semibold tracking-wider text-[#78350F]">
-              इंटरैक्टिव ई-बुक रीडर · 6 भाग · 21 संपूर्ण अध्याय
+              {isEn
+                ? 'Interactive E-Book Reader · 6 Parts · 21 Complete Chapters'
+                : 'इंटरैक्टिव ई-बुक रीडर · 6 भाग · 21 संपूर्ण अध्याय'}
             </div>
             <h2 className="font-editorial mt-1 text-3xl font-bold text-[#1C1917]">
-              अध्याय-वार संपूर्ण हिंदी पुस्तक पढ़ें
+              {isEn
+                ? 'Read the Complete Handbook Chapter by Chapter'
+                : 'अध्याय-वार संपूर्ण हिंदी पुस्तक पढ़ें'}
             </h2>
           </div>
 
@@ -308,9 +325,9 @@ export function BookReader() {
                   : 'bg-[#F3EFE7] text-[#44403C] hover:bg-[#E3EBE5]'
               }`}
             >
-              सभी (21)
+              {isEn ? 'All (21)' : 'सभी (21)'}
             </button>
-            {EBOOK_DATA.parts.map((part) => (
+            {ebookData.parts.map((part) => (
               <button
                 key={part.partNumber}
                 type="button"
@@ -321,7 +338,7 @@ export function BookReader() {
                     : 'bg-[#F3EFE7] text-[#44403C] hover:bg-[#E3EBE5]'
                 }`}
               >
-                भाग {part.partNumber}
+                {isEn ? `Part ${part.partNumber}` : `भाग ${part.partNumber}`}
               </button>
             ))}
           </div>
@@ -332,7 +349,9 @@ export function BookReader() {
           <aside className="lg:col-span-4">
             <div className="sticky top-20 rounded-xl border border-[#D6CEBE] bg-[#F3EFE7] p-4">
               <label className="relative block">
-                <span className="sr-only">अध्याय या विषय खोजें</span>
+                <span className="sr-only">
+                  {isEn ? 'Search chapter or topic' : 'अध्याय या विषय खोजें'}
+                </span>
                 <Search
                   className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-[#57534E]"
                   aria-hidden="true"
@@ -341,7 +360,11 @@ export function BookReader() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="अध्याय या विषय खोजें (जैसे GST, ₹5000, चंपी)..."
+                  placeholder={
+                    isEn
+                      ? 'Search chapter or topic (e.g. GST, ₹5000, strokes)...'
+                      : 'अध्याय या विषय खोजें (जैसे GST, ₹5000, चंपी)...'
+                  }
                   className="w-full rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] py-2.5 pr-3 pl-9 text-xs text-[#1C1917] placeholder:text-[#78716C] focus:border-[#3D5A47] focus:outline-none"
                 />
               </label>
@@ -349,7 +372,9 @@ export function BookReader() {
               <div className="mt-4 max-h-[540px] space-y-1.5 overflow-y-auto pr-1">
                 {filteredChapters.length === 0 ? (
                   <p className="py-6 text-center text-xs text-[#57534E]">
-                    कोई मिलान वाला अध्याय नहीं मिला। कृपया खोज शब्द बदलें।
+                    {isEn
+                      ? 'No matching chapters found. Try a different search term.'
+                      : 'कोई मिलान वाला अध्याय नहीं मिला। कृपया खोज शब्द बदलें।'}
                   </p>
                 ) : (
                   filteredChapters.map((ch) => {
@@ -366,8 +391,12 @@ export function BookReader() {
                         }`}
                       >
                         <div className="flex items-center justify-between text-[11px] font-semibold text-[#78350F]">
-                          <span>अध्याय {String(ch.number).padStart(2, '0')}</span>
-                          <span>भाग {ch.partNumber}</span>
+                          <span>
+                            {isEn
+                              ? `Chapter ${String(ch.number).padStart(2, '0')}`
+                              : `अध्याय ${String(ch.number).padStart(2, '0')}`}
+                          </span>
+                          <span>{isEn ? `Part ${ch.partNumber}` : `भाग ${ch.partNumber}`}</span>
                         </div>
                         <div className="mt-0.5 text-sm font-semibold leading-snug">
                           {ch.title}
@@ -387,11 +416,19 @@ export function BookReader() {
           >
             <header className="border-b border-[#D6CEBE] pb-6">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#78350F]">
-                <span>अध्याय {String(activeChapter.number).padStart(2, '0')}</span>
+                <span>
+                  {isEn
+                    ? `Chapter ${String(activeChapter.number).padStart(2, '0')}`
+                    : `अध्याय ${String(activeChapter.number).padStart(2, '0')}`}
+                </span>
                 <span aria-hidden="true">·</span>
-                <span>भाग {activeChapter.partNumber}</span>
+                <span>{isEn ? `Part ${activeChapter.partNumber}` : `भाग ${activeChapter.partNumber}`}</span>
                 <span aria-hidden="true">·</span>
-                <span>पठन समय {activeChapter.readingMinutes} मिनट</span>
+                <span>
+                  {isEn
+                    ? `${activeChapter.readingMinutes} min read`
+                    : `पठन समय ${activeChapter.readingMinutes} मिनट`}
+                </span>
               </div>
               <h3 className="font-editorial headline-balance mt-2 text-2xl font-bold leading-snug text-[#1C1917] sm:text-3xl">
                 {activeChapter.title}
@@ -402,7 +439,7 @@ export function BookReader() {
 
               <div className="mt-5 rounded-xl border border-[#3D5A47]/30 bg-[#E3EBE5] p-4">
                 <div className="mb-2 text-xs font-bold text-[#3D5A47]">
-                  प्रमुख बिंदु (Key Takeaways)
+                  {isEn ? 'Key Takeaways' : 'प्रमुख बिंदु (Key Takeaways)'}
                 </div>
                 <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#1C1917]">
                   {activeChapter.keyTakeaways.map((kt, i) => (
@@ -413,16 +450,18 @@ export function BookReader() {
             </header>
 
             <div className="mt-6">
-              {activeChapter.blocks.map((block, i) => renderChapterBlock(block, i))}
+              {activeChapter.blocks.map((block, i) => renderChapterBlock(block, i, lang))}
             </div>
 
             <footer className="mt-8 rounded-xl border border-[#3D5A47] bg-[#E3EBE5] p-5">
-              <div className="text-xs font-bold text-[#3D5A47]">अध्याय सारांश</div>
+              <div className="text-xs font-bold text-[#3D5A47]">
+                {isEn ? 'Chapter Summary' : 'अध्याय सारांश'}
+              </div>
               <p className="mt-1 text-sm leading-relaxed text-[#1C1917]">{activeChapter.summary}</p>
             </footer>
 
             <nav
-              aria-label="अध्याय नेविगेशन"
+              aria-label={isEn ? 'Chapter Navigation' : 'अध्याय नेविगेशन'}
               className="mt-8 flex items-center justify-between gap-4 border-t border-[#D6CEBE] pt-6"
             >
               <button
@@ -432,20 +471,22 @@ export function BookReader() {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D6CEBE] px-4 py-2 text-xs font-semibold text-[#1C1917] transition-colors hover:bg-[#F3EFE7] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                <span>पिछला अध्याय</span>
+                <span>{isEn ? 'Previous Chapter' : 'पिछला अध्याय'}</span>
               </button>
 
               <span className="text-xs font-semibold tabular-nums text-[#57534E]">
-                अध्याय {activeChapter.number} / {EBOOK_DATA.chapters.length}
+                {isEn
+                  ? `Chapter ${activeChapter.number} / ${ebookData.chapters.length}`
+                  : `अध्याय ${activeChapter.number} / ${ebookData.chapters.length}`}
               </span>
 
               <button
                 type="button"
-                disabled={activeChapter.number >= EBOOK_DATA.chapters.length}
+                disabled={activeChapter.number >= ebookData.chapters.length}
                 onClick={() => handleSelectChapter(activeChapter.number + 1)}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#3D5A47] px-4 py-2 text-xs font-semibold text-[#FBF9F5] transition-colors hover:bg-[#2E4536] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span>अगला अध्याय</span>
+                <span>{isEn ? 'Next Chapter' : 'अगला अध्याय'}</span>
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </nav>

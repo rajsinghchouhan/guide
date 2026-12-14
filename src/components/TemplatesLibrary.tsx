@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Printer } from 'lucide-react';
-import { EBOOK_DATA } from '../data/ebookIndex';
-import type { TemplateResource } from '../types/ebook';
+import { getEbookData } from '../data/ebookIndex';
+import type { Language, TemplateResource } from '../types/ebook';
 
-function serializeTemplateToText(tpl: TemplateResource): string {
-  const lines: string[] = [tpl.title, `श्रेणी: ${tpl.category}`, tpl.usageNote, ''];
+function serializeTemplateToText(tpl: TemplateResource, lang: Language): string {
+  const catLabel = lang === 'en' ? 'Category' : 'श्रेणी';
+  const lines: string[] = [tpl.title, `${catLabel}: ${tpl.category}`, tpl.usageNote, ''];
   if (tpl.checklist) {
     lines.push(...tpl.checklist, '');
   }
@@ -25,18 +26,20 @@ function serializeTemplateToText(tpl: TemplateResource): string {
   return lines.join('\n');
 }
 
-export function TemplatesLibrary() {
+export function TemplatesLibrary({ lang }: { lang: Language }) {
+  const isEn = lang === 'en';
+  const templates = useMemo(() => getEbookData(lang).templates, [lang]);
   const [selectedId, setSelectedId] = useState<number>(1);
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const activeTemplate = useMemo(
-    () => EBOOK_DATA.templates.find((t) => t.number === selectedId) ?? EBOOK_DATA.templates[0],
-    [selectedId]
+    () => templates.find((t) => t.number === selectedId) ?? templates[0],
+    [templates, selectedId]
   );
 
   const handleCopy = async (tpl: TemplateResource) => {
     try {
-      await navigator.clipboard.writeText(serializeTemplateToText(tpl));
+      await navigator.clipboard.writeText(serializeTemplateToText(tpl, lang));
       setCopiedId(tpl.number);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
@@ -53,20 +56,26 @@ export function TemplatesLibrary() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-8 border-b border-[#D6CEBE] pb-6">
           <div className="text-xs font-semibold tracking-wider text-[#78350F]">
-            प्रीमियम परिशिष्ट · कस्टमाइज़ेबल बिज़नेस टूलकिट
+            {isEn
+              ? 'Premium Appendix · Customizable Business Toolkit'
+              : 'प्रीमियम परिशिष्ट · कस्टमाइज़ेबल बिज़नेस टूलकिट'}
           </div>
           <h2 className="font-editorial mt-1 text-3xl font-bold text-[#1C1917]">
-            15 रेडी-टू-यूज़ बिज़नेस टेम्पलेट्स और फॉर्म
+            {isEn
+              ? '15 Ready-to-Use Business Templates & Forms'
+              : '15 रेडी-टू-यूज़ बिज़नेस टेम्पलेट्स और फॉर्म'}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-            चेकलिस्ट, क्लाइंट इनटेक व सहमति फॉर्म, व्हाट्सएप संदेश, 30-दिन इंस्टाग्राम कैलेंडर और सैंपल मेन्यू — किसी भी टेम्पलेट को चुनें, कॉपी करें या प्रिंट करें।
+            {isEn
+              ? 'Checklists, client intake & consent forms, WhatsApp scripts, a 30-day Instagram calendar, and sample service menus — select any template to copy or print.'
+              : 'चेकलिस्ट, क्लाइंट इनटेक व सहमति फॉर्म, व्हाट्सएप संदेश, 30-दिन इंस्टाग्राम कैलेंडर और सैंपल मेन्यू — किसी भी टेम्पलेट को चुनें, कॉपी करें या प्रिंट करें।'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <div className="max-h-[520px] space-y-1.5 overflow-y-auto rounded-xl border border-[#D6CEBE] bg-[#F3EFE7] p-3">
-              {EBOOK_DATA.templates.map((tpl) => {
+              {templates.map((tpl) => {
                 const isSelected = tpl.number === activeTemplate.number;
                 return (
                   <button
@@ -91,7 +100,7 @@ export function TemplatesLibrary() {
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D6CEBE] pb-5">
               <div>
                 <div className="text-xs font-semibold text-[#78350F]">
-                  संसाधन #{activeTemplate.number} · {activeTemplate.category}
+                  {isEn ? 'Resource' : 'संसाधन'} #{activeTemplate.number} · {activeTemplate.category}
                 </div>
                 <h3 className="font-editorial mt-1 text-xl font-bold text-[#1C1917] sm:text-2xl">
                   {activeTemplate.title}
@@ -108,12 +117,12 @@ export function TemplatesLibrary() {
                   {copiedId === activeTemplate.number ? (
                     <>
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>कॉपी हो गया</span>
+                      <span>{isEn ? 'Copied' : 'कॉपी हो गया'}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>टेक्स्ट कॉपी करें</span>
+                      <span>{isEn ? 'Copy Text' : 'टेक्स्ट कॉपी करें'}</span>
                     </>
                   )}
                 </button>
@@ -124,7 +133,7 @@ export function TemplatesLibrary() {
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#3D5A47] px-3.5 py-2 text-xs font-semibold text-[#FBF9F5] transition-colors hover:bg-[#2E4536] whitespace-nowrap"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>प्रिंट करें</span>
+                  <span>{isEn ? 'Print' : 'प्रिंट करें'}</span>
                 </button>
               </div>
             </div>
