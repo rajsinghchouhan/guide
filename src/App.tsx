@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BookReader } from './components/BookReader';
 import { HeroSection } from './components/HeroSection';
-import { Navbar } from './components/Navbar';
+import { HomePage } from './components/HomePage';
+import { Navbar, type AppPage } from './components/Navbar';
 import { ReferencesSection } from './components/ReferencesSection';
 import { RevenueCalculator } from './components/RevenueCalculator';
 import { TemplatesLibrary } from './components/TemplatesLibrary';
@@ -29,7 +30,22 @@ function getInitialLanguage(): Language {
   return 'hi';
 }
 
+function getInitialPage(): AppPage {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash.replace(/^#/, '');
+  const param = new URLSearchParams(window.location.search).get('page');
+  if (
+    hash === 'download' ||
+    SECTION_IDS.includes(hash as (typeof SECTION_IDS)[number]) ||
+    param === 'download'
+  ) {
+    return 'download';
+  }
+  return 'home';
+}
+
 export default function App() {
+  const [currentPage, setCurrentPage] = useState<AppPage>(getInitialPage);
   const [activeSection, setActiveSection] = useState<string>('reader');
   const [lang, setLang] = useState<Language>(getInitialLanguage);
 
@@ -47,12 +63,7 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.title = getEbookData(lang).meta.title;
-  }, [lang]);
-
-  const navigateTo = useCallback((sectionId: string) => {
+  const navigateToSection = useCallback((sectionId: string) => {
     setActiveSection(sectionId);
     const target = document.getElementById(sectionId);
     if (target) {
@@ -60,7 +71,82 @@ export default function App() {
     }
   }, []);
 
+  const navigatePage = useCallback(
+    (nextPage: AppPage, sectionId?: string) => {
+      if (nextPage === 'home') {
+        setCurrentPage('home');
+        if (typeof window !== 'undefined') {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('page');
+          url.hash = sectionId ? `#${sectionId}` : '#home';
+          window.history.pushState({}, '', url.toString());
+        }
+        window.requestAnimationFrame(() => {
+          if (sectionId) {
+            const el = document.getElementById(sectionId);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              return;
+            }
+          }
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+        });
+        return;
+      }
+
+      const alreadyOnDownload = currentPage === 'download';
+      setCurrentPage('download');
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('page');
+        url.hash = sectionId ? `#${sectionId}` : '#download';
+        window.history.pushState({}, '', url.toString());
+      }
+
+      if (sectionId) {
+        setActiveSection(sectionId);
+        if (alreadyOnDownload) {
+          navigateToSection(sectionId);
+        } else {
+          window.setTimeout(() => {
+            navigateToSection(sectionId);
+          }, 80);
+        }
+      } else {
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+        });
+      }
+    },
+    [currentPage, navigateToSection]
+  );
+
   useEffect(() => {
+    const onPopOrHash = () => {
+      const next = getInitialPage();
+      setCurrentPage(next);
+    };
+    window.addEventListener('hashchange', onPopOrHash);
+    window.addEventListener('popstate', onPopOrHash);
+    return () => {
+      window.removeEventListener('hashchange', onPopOrHash);
+      window.removeEventListener('popstate', onPopOrHash);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    const baseTitle = getEbookData(lang).meta.title;
+    document.title =
+      currentPage === 'download'
+        ? lang === 'en'
+          ? `PDF Download Page — ${baseTitle}`
+          : `PDF डाउनलोड पेज — ${baseTitle}`
+        : baseTitle;
+  }, [lang, currentPage]);
+
+  useEffect(() => {
+    if (currentPage !== 'download') return;
     const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
@@ -83,7 +169,7 @@ export default function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [currentPage]);
 
   return (
     <div
@@ -92,24 +178,38 @@ export default function App() {
       }`}
     >
       <Navbar
+        currentPage={currentPage}
         activeSection={activeSection}
-        onNavigate={navigateTo}
+        onNavigatePage={navigatePage}
         lang={lang}
-        onChangeLang={handleLanguageChange}
         pdfPages={PDF_PAGES}
       />
-      <main>
-        <HeroSection
-          lang={lang}
-          pdfPages={PDF_PAGES}
-          onStartReading={() => navigateTo('reader')}
-          onOpenCalculator={() => navigateTo('calculator')}
-        />
-        <BookReader lang={lang} />
-        <RevenueCalculator lang={lang} />
-        <TemplatesLibrary lang={lang} />
-        <ReferencesSection lang={lang} pdfPages={PDF_PAGES} />
-      </main>
+
+      {currentPage === 'home' ? (
+        <main>
+          <HomePage
+            lang={lang}
+            pdfPages={PDF_PAGES}
+            onChangeLang={handleLanguageChange}
+            onOpenDownloadPage={(sectionId) => navigatePage('download', sectionId)}
+          />
+        </main>
+      ) : (
+        <main>
+          <HeroSection
+            lang={lang}
+            pdfPages={PDF_PAGES}
+            onChangeLang={handleLanguageChange}
+            onBackHome={() => navigatePage('home')}
+            onStartReading={() => navigateToSection('reader')}
+            onOpenCalculator={() => navigateToSection('calculator')}
+          />
+          <BookReader lang={lang} />
+          <RevenueCalculator lang={lang} />
+          <TemplatesLibrary lang={lang} />
+          <ReferencesSection lang={lang} pdfPages={PDF_PAGES} />
+        </main>
+      )}
     </div>
   );
 }
